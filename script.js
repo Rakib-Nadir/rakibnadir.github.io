@@ -22,6 +22,8 @@ document.addEventListener('DOMContentLoaded', () => {
   initRSSParsing();
   initFullscreenImageViewer();
   init3DImages();
+  initScrollReveal();
+  initBackToTop();
 
   // Initialize the auto year footer
   const yearEl = document.getElementById('currentYear');
@@ -665,4 +667,30 @@ function cleanRSSDescription(desc) {
     cleaned = cleaned.slice(0, 130) + '...';
   }
   return cleaned;
+}
+
+function initScrollReveal() {
+  const sections = document.querySelectorAll('section, article');
+  if (!sections.length) return;
+  sections.forEach(function(el) { el.classList.add('reveal'); });
+  const observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(e) {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.1 });
+  sections.forEach(function(el) { observer.observe(el); });
+}
+
+function initBackToTop() {
+  const btn = document.createElement('button');
+  btn.id = 'back-to-top';
+  btn.setAttribute('aria-label', 'Back to top');
+  btn.innerHTML = '<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>';
+  document.body.appendChild(btn);
+  window.addEventListener('scroll', function() {
+    btn.classList.toggle('show', window.scrollY > 400);
+  });
+  btn.addEventListener('click', function() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
 }
